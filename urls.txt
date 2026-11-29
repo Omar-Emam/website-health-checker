@@ -1,0 +1,10 @@
+https://www.microsoft.com
+https://github.com
+https://expired.badssl.com
+https://wrong.host.badssl.com
+https://self-signed.badssl.com
+https://nonexistent.invalid
+https://httpbin.org/status/503
+https://httpbin.org/status/404
+https://httpbin.org/delay/5
+http://httpforever.com/

@@ -1,0 +1,404 @@
+{
+  "CheckedAt": "2026-11-30T01:42:11.8936220+02:00",
+  "InputFile": "F:\\Check Sites Script\\edge-cases.txt",
+  "Summary": {
+    "Total": 7,
+    "OK": 4,
+    "WARNING": 1,
+    "CRITICAL": 2
+  },
+  "ExitCode": 2,
+  "Results": [
+    {
+      "Url": "https://github.com",
+      "Note": "No scheme in input file ('github.com'); checked as both https and http",
+      "Status": "OK",
+      "Reason": "All checks passed [No scheme in input file ('github.com'); checked as both https and http]",
+      "Host": "github.com",
+      "IPs": [
+        "140.82.121.4"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 179,
+      "DownloadMs": 510,
+      "DownloadBytes": 537189,
+      "DownloadNote": null,
+      "FinalUrl": "https://github.com/",
+      "Redirects": 0,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://github.com/",
+          "Status": 200,
+          "AtMs": 179
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "github.com",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=github.com",
+          "Issuer": "Sectigo Public Server Authentication CA DV E36 (Sectigo Limited)",
+          "NotAfter": "2027-01-28T01:59:59.0000000+02:00",
+          "DaysLeft": 59,
+          "SanNames": "DNS Name=github.com, DNS Name=www.github.com",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": []
+    },
+    {
+      "Url": "http://github.com",
+      "Note": "No scheme in input file ('github.com'); checked as both https and http",
+      "Status": "OK",
+      "Reason": "All checks passed [No scheme in input file ('github.com'); checked as both https and http]",
+      "Host": "github.com",
+      "IPs": [
+        "140.82.121.4"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 281,
+      "DownloadMs": 469,
+      "DownloadBytes": 537189,
+      "DownloadNote": null,
+      "FinalUrl": "https://github.com/",
+      "Redirects": 1,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "http://github.com/",
+          "Status": 301,
+          "AtMs": 118
+        },
+        {
+          "Url": "https://github.com/",
+          "Status": 200,
+          "AtMs": 281
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Redirect",
+          "Host": "github.com",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=github.com",
+          "Issuer": "Sectigo Public Server Authentication CA DV E36 (Sectigo Limited)",
+          "NotAfter": "2027-01-28T01:59:59.0000000+02:00",
+          "DaysLeft": 59,
+          "SanNames": "DNS Name=github.com, DNS Name=www.github.com",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": []
+    },
+    {
+      "Url": "https://www.github.com",
+      "Note": "",
+      "Status": "OK",
+      "Reason": "All checks passed",
+      "Host": "www.github.com",
+      "IPs": [
+        "140.82.121.4"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 337,
+      "DownloadMs": 498,
+      "DownloadBytes": 537188,
+      "DownloadNote": null,
+      "FinalUrl": "https://github.com/",
+      "Redirects": 1,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://www.github.com/",
+          "Status": 301,
+          "AtMs": 163
+        },
+        {
+          "Url": "https://github.com/",
+          "Status": 200,
+          "AtMs": 337
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "www.github.com",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=github.com",
+          "Issuer": "Sectigo Public Server Authentication CA DV E36 (Sectigo Limited)",
+          "NotAfter": "2027-01-28T01:59:59.0000000+02:00",
+          "DaysLeft": 59,
+          "SanNames": "DNS Name=github.com, DNS Name=www.github.com",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        },
+        {
+          "Role": "Redirect",
+          "Host": "github.com",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=github.com",
+          "Issuer": "Sectigo Public Server Authentication CA DV E36 (Sectigo Limited)",
+          "NotAfter": "2027-01-28T01:59:59.0000000+02:00",
+          "DaysLeft": 59,
+          "SanNames": "DNS Name=github.com, DNS Name=www.github.com",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": []
+    },
+    {
+      "Url": "https://httpbin.org/redirect/3",
+      "Note": "",
+      "Status": "OK",
+      "Reason": "All checks passed",
+      "Host": "httpbin.org",
+      "IPs": [
+        "54.172.45.38",
+        "3.221.253.123",
+        "44.209.237.184"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 816,
+      "DownloadMs": 0,
+      "DownloadBytes": 202,
+      "DownloadNote": null,
+      "FinalUrl": "https://httpbin.org/get",
+      "Redirects": 3,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://httpbin.org/redirect/3",
+          "Status": 302,
+          "AtMs": 411
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/2",
+          "Status": 302,
+          "AtMs": 546
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/1",
+          "Status": 302,
+          "AtMs": 681
+        },
+        {
+          "Url": "https://httpbin.org/get",
+          "Status": 200,
+          "AtMs": 816
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "httpbin.org",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=httpbin.hbin02.postmanlabs.com",
+          "Issuer": "YE2 (Let's Encrypt)",
+          "NotAfter": "2027-02-03T21:21:39.0000000+02:00",
+          "DaysLeft": 65,
+          "SanNames": "DNS Name=eu.httpbin.org, DNS Name=httpbin.hbin02.postmanlabs.com, DNS Name=httpbin.org, DNS Name=www.httpbin.org",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": []
+    },
+    {
+      "Url": "https://httpbin.org/redirect/12",
+      "Note": "",
+      "Status": "CRITICAL",
+      "Reason": "More than 10 redirects",
+      "Host": "httpbin.org",
+      "IPs": [
+        "54.172.45.38",
+        "3.221.253.123",
+        "44.209.237.184"
+      ],
+      "HttpStatus": null,
+      "ResponseMs": null,
+      "DownloadMs": null,
+      "DownloadBytes": null,
+      "DownloadNote": null,
+      "FinalUrl": null,
+      "Redirects": 11,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://httpbin.org/redirect/12",
+          "Status": 302,
+          "AtMs": 406
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/11",
+          "Status": 302,
+          "AtMs": 540
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/10",
+          "Status": 302,
+          "AtMs": 673
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/9",
+          "Status": 302,
+          "AtMs": 806
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/8",
+          "Status": 302,
+          "AtMs": 940
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/7",
+          "Status": 302,
+          "AtMs": 1073
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/6",
+          "Status": 302,
+          "AtMs": 1207
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/5",
+          "Status": 302,
+          "AtMs": 1340
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/4",
+          "Status": 302,
+          "AtMs": 1473
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/3",
+          "Status": 302,
+          "AtMs": 1607
+        },
+        {
+          "Url": "https://httpbin.org/relative-redirect/2",
+          "Status": 302,
+          "AtMs": 1740
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "httpbin.org",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=httpbin.hbin02.postmanlabs.com",
+          "Issuer": "YE2 (Let's Encrypt)",
+          "NotAfter": "2027-02-03T21:21:39.0000000+02:00",
+          "DaysLeft": 65,
+          "SanNames": "DNS Name=eu.httpbin.org, DNS Name=httpbin.hbin02.postmanlabs.com, DNS Name=httpbin.org, DNS Name=www.httpbin.org",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": [
+        {
+          "Severity": "CRITICAL",
+          "Message": "More than 10 redirects",
+          "Transient": false
+        }
+      ]
+    },
+    {
+      "Url": "https://httpbin.org/redirect-to?url=https://expired.badssl.com/",
+      "Note": "",
+      "Status": "WARNING",
+      "Reason": "HTTP 403 (client error)",
+      "Host": "httpbin.org",
+      "IPs": [
+        "54.172.45.38",
+        "3.221.253.123",
+        "44.209.237.184"
+      ],
+      "HttpStatus": 403,
+      "ResponseMs": 400,
+      "DownloadMs": 0,
+      "DownloadBytes": 194,
+      "DownloadNote": null,
+      "FinalUrl": "https://httpbin.org/redirect-to?url=https://expired.badssl.com/",
+      "Redirects": 0,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://httpbin.org/redirect-to?url=https://expired.badssl.com/",
+          "Status": 403,
+          "AtMs": 400
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "httpbin.org",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=httpbin.hbin02.postmanlabs.com",
+          "Issuer": "YE2 (Let's Encrypt)",
+          "NotAfter": "2027-02-03T21:21:39.0000000+02:00",
+          "DaysLeft": 65,
+          "SanNames": "DNS Name=eu.httpbin.org, DNS Name=httpbin.hbin02.postmanlabs.com, DNS Name=httpbin.org, DNS Name=www.httpbin.org",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": [
+        {
+          "Severity": "WARNING",
+          "Message": "HTTP 403 (client error)",
+          "Transient": false
+        }
+      ]
+    },
+    {
+      "Url": "ftp://example.com",
+      "Note": "",
+      "Status": "CRITICAL",
+      "Reason": "Not a valid http(s) URL",
+      "Host": null,
+      "IPs": [],
+      "HttpStatus": null,
+      "ResponseMs": null,
+      "DownloadMs": null,
+      "DownloadBytes": null,
+      "DownloadNote": null,
+      "FinalUrl": null,
+      "Redirects": 0,
+      "Attempts": 1,
+      "Hops": [],
+      "Certs": [],
+      "Findings": [
+        {
+          "Severity": "CRITICAL",
+          "Message": "Not a valid http(s) URL",
+          "Transient": false
+        }
+      ]
+    }
+  ]
+}

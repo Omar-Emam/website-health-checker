@@ -1,0 +1,9 @@
+# Edge cases for the design decisions in the README.
+# This comment line and the blank line below must be ignored.
+
+github.com
+https://www.github.com
+https://httpbin.org/redirect/3
+https://httpbin.org/redirect/12
+https://httpbin.org/redirect-to?url=https://expired.badssl.com/
+ftp://example.com

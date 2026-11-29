@@ -1,0 +1,463 @@
+{
+  "CheckedAt": "2026-11-30T01:40:13.7547867+02:00",
+  "InputFile": "F:\\Check Sites Script\\urls.txt",
+  "Summary": {
+    "Total": 10,
+    "OK": 2,
+    "WARNING": 3,
+    "CRITICAL": 5
+  },
+  "ExitCode": 2,
+  "Results": [
+    {
+      "Url": "https://www.microsoft.com",
+      "Note": "",
+      "Status": "OK",
+      "Reason": "All checks passed",
+      "Host": "www.microsoft.com",
+      "IPs": [
+        "2.20.34.94"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 229,
+      "DownloadMs": 164,
+      "DownloadBytes": 201253,
+      "DownloadNote": null,
+      "FinalUrl": "https://www.microsoft.com/",
+      "Redirects": 0,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://www.microsoft.com/",
+          "Status": 200,
+          "AtMs": 229
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "www.microsoft.com",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=www.microsoft.com, O=Microsoft Corporation, L=Redmond, S=WA, C=US",
+          "Issuer": "Microsoft TLS G2 RSA CA OCSP 04 (Microsoft Corporation)",
+          "NotAfter": "2027-01-17T21:55:21.0000000+02:00",
+          "DaysLeft": 48,
+          "SanNames": "DNS Name=wwwqa.microsoft.com, DNS Name=www.microsoft.com, DNS Name=staticview.microsoft.com, DNS Name=i.s-microsoft.com, DNS Name=microsoft.com, DNS Name=c.s-microsoft.com, DNS Name=privacy.microsoft.com",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": []
+    },
+    {
+      "Url": "https://github.com",
+      "Note": "",
+      "Status": "OK",
+      "Reason": "All checks passed",
+      "Host": "github.com",
+      "IPs": [
+        "140.82.121.3"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 173,
+      "DownloadMs": 504,
+      "DownloadBytes": 537200,
+      "DownloadNote": null,
+      "FinalUrl": "https://github.com/",
+      "Redirects": 0,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://github.com/",
+          "Status": 200,
+          "AtMs": 173
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "github.com",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=github.com",
+          "Issuer": "Sectigo Public Server Authentication CA DV E36 (Sectigo Limited)",
+          "NotAfter": "2027-01-28T01:59:59.0000000+02:00",
+          "DaysLeft": 59,
+          "SanNames": "DNS Name=github.com, DNS Name=www.github.com",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": []
+    },
+    {
+      "Url": "https://expired.badssl.com",
+      "Note": "",
+      "Status": "CRITICAL",
+      "Reason": "TLS handshake failed (A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.)",
+      "Host": "expired.badssl.com",
+      "IPs": [
+        "104.154.89.105"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 1795,
+      "DownloadMs": 0,
+      "DownloadBytes": 494,
+      "DownloadNote": null,
+      "FinalUrl": "https://expired.badssl.com/",
+      "Redirects": 0,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://expired.badssl.com/",
+          "Status": 200,
+          "AtMs": 1795
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "expired.badssl.com",
+          "Available": false,
+          "Error": "A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.",
+          "Subject": null,
+          "Issuer": null,
+          "NotAfter": null,
+          "DaysLeft": null,
+          "SanNames": null,
+          "Trusted": null,
+          "HostnameMatch": null,
+          "PolicyErrors": null,
+          "ChainStatus": null
+        }
+      ],
+      "Findings": [
+        {
+          "Severity": "CRITICAL",
+          "Message": "TLS handshake failed (A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.)",
+          "Transient": false
+        }
+      ]
+    },
+    {
+      "Url": "https://wrong.host.badssl.com",
+      "Note": "",
+      "Status": "CRITICAL",
+      "Reason": "Certificate expires in 28 days; Certificate does not match hostname [retried: attempt 1 had Slow response: first byte after 5962 ms (limit 2000 ms)]",
+      "Host": "wrong.host.badssl.com",
+      "IPs": [
+        "104.154.89.105"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 795,
+      "DownloadMs": 0,
+      "DownloadBytes": 500,
+      "DownloadNote": null,
+      "FinalUrl": "https://wrong.host.badssl.com/",
+      "Redirects": 0,
+      "Attempts": 2,
+      "Hops": [
+        {
+          "Url": "https://wrong.host.badssl.com/",
+          "Status": 200,
+          "AtMs": 795
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "wrong.host.badssl.com",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=*.badssl.com",
+          "Issuer": "YR1 (Let's Encrypt)",
+          "NotAfter": "2026-12-28T22:02:55.0000000+02:00",
+          "DaysLeft": 28,
+          "SanNames": "DNS Name=*.badssl.com, DNS Name=badssl.com",
+          "Trusted": true,
+          "HostnameMatch": false,
+          "PolicyErrors": "RemoteCertificateNameMismatch",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": [
+        {
+          "Severity": "WARNING",
+          "Message": "Certificate expires in 28 days",
+          "Transient": false
+        },
+        {
+          "Severity": "CRITICAL",
+          "Message": "Certificate does not match hostname",
+          "Transient": false
+        }
+      ]
+    },
+    {
+      "Url": "https://self-signed.badssl.com",
+      "Note": "",
+      "Status": "CRITICAL",
+      "Reason": "Certificate not trusted (UntrustedRoot) [retried: attempt 1 had Timeout: no complete response within 10 s]",
+      "Host": "self-signed.badssl.com",
+      "IPs": [
+        "104.154.89.105"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 1179,
+      "DownloadMs": 0,
+      "DownloadBytes": 502,
+      "DownloadNote": null,
+      "FinalUrl": "https://self-signed.badssl.com/",
+      "Redirects": 0,
+      "Attempts": 2,
+      "Hops": [
+        {
+          "Url": "https://self-signed.badssl.com/",
+          "Status": 200,
+          "AtMs": 1179
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "self-signed.badssl.com",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=*.badssl.com, O=BadSSL, L=San Francisco, S=California, C=US",
+          "Issuer": "*.badssl.com (BadSSL)",
+          "NotAfter": "2028-11-23T23:00:20.0000000+02:00",
+          "DaysLeft": 724,
+          "SanNames": "DNS Name=*.badssl.com, DNS Name=badssl.com",
+          "Trusted": false,
+          "HostnameMatch": true,
+          "PolicyErrors": "RemoteCertificateChainErrors",
+          "ChainStatus": "UntrustedRoot"
+        }
+      ],
+      "Findings": [
+        {
+          "Severity": "CRITICAL",
+          "Message": "Certificate not trusted (UntrustedRoot)",
+          "Transient": false
+        }
+      ]
+    },
+    {
+      "Url": "https://nonexistent.invalid",
+      "Note": "",
+      "Status": "CRITICAL",
+      "Reason": "DNS does not resolve (DNS lookup timed out after 10 s) [confirmed on retry]",
+      "Host": "nonexistent.invalid",
+      "IPs": [],
+      "HttpStatus": null,
+      "ResponseMs": null,
+      "DownloadMs": null,
+      "DownloadBytes": null,
+      "DownloadNote": null,
+      "FinalUrl": null,
+      "Redirects": 0,
+      "Attempts": 2,
+      "Hops": [],
+      "Certs": [],
+      "Findings": [
+        {
+          "Severity": "CRITICAL",
+          "Message": "DNS does not resolve (DNS lookup timed out after 10 s)",
+          "Transient": true
+        }
+      ]
+    },
+    {
+      "Url": "https://httpbin.org/status/503",
+      "Note": "",
+      "Status": "CRITICAL",
+      "Reason": "HTTP 503 (server error) [confirmed on retry]",
+      "Host": "httpbin.org",
+      "IPs": [
+        "3.221.253.123",
+        "44.209.237.184",
+        "54.172.45.38"
+      ],
+      "HttpStatus": 503,
+      "ResponseMs": 401,
+      "DownloadMs": 0,
+      "DownloadBytes": 0,
+      "DownloadNote": null,
+      "FinalUrl": "https://httpbin.org/status/503",
+      "Redirects": 0,
+      "Attempts": 2,
+      "Hops": [
+        {
+          "Url": "https://httpbin.org/status/503",
+          "Status": 503,
+          "AtMs": 401
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "httpbin.org",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=httpbin.hbin02.postmanlabs.com",
+          "Issuer": "YE2 (Let's Encrypt)",
+          "NotAfter": "2027-02-03T21:21:39.0000000+02:00",
+          "DaysLeft": 65,
+          "SanNames": "DNS Name=eu.httpbin.org, DNS Name=httpbin.hbin02.postmanlabs.com, DNS Name=httpbin.org, DNS Name=www.httpbin.org",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": [
+        {
+          "Severity": "CRITICAL",
+          "Message": "HTTP 503 (server error)",
+          "Transient": true
+        }
+      ]
+    },
+    {
+      "Url": "https://httpbin.org/status/404",
+      "Note": "",
+      "Status": "WARNING",
+      "Reason": "HTTP 404 (client error)",
+      "Host": "httpbin.org",
+      "IPs": [
+        "3.221.253.123",
+        "44.209.237.184",
+        "54.172.45.38"
+      ],
+      "HttpStatus": 404,
+      "ResponseMs": 420,
+      "DownloadMs": 0,
+      "DownloadBytes": 0,
+      "DownloadNote": null,
+      "FinalUrl": "https://httpbin.org/status/404",
+      "Redirects": 0,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "https://httpbin.org/status/404",
+          "Status": 404,
+          "AtMs": 420
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "httpbin.org",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=httpbin.hbin02.postmanlabs.com",
+          "Issuer": "YE2 (Let's Encrypt)",
+          "NotAfter": "2027-02-03T21:21:39.0000000+02:00",
+          "DaysLeft": 65,
+          "SanNames": "DNS Name=eu.httpbin.org, DNS Name=httpbin.hbin02.postmanlabs.com, DNS Name=httpbin.org, DNS Name=www.httpbin.org",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": [
+        {
+          "Severity": "WARNING",
+          "Message": "HTTP 404 (client error)",
+          "Transient": false
+        }
+      ]
+    },
+    {
+      "Url": "https://httpbin.org/delay/5",
+      "Note": "",
+      "Status": "WARNING",
+      "Reason": "Slow response: first byte after 5400 ms (limit 2000 ms) [confirmed on retry]",
+      "Host": "httpbin.org",
+      "IPs": [
+        "3.221.253.123",
+        "44.209.237.184",
+        "54.172.45.38"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 5400,
+      "DownloadMs": 0,
+      "DownloadBytes": 265,
+      "DownloadNote": null,
+      "FinalUrl": "https://httpbin.org/delay/5",
+      "Redirects": 0,
+      "Attempts": 2,
+      "Hops": [
+        {
+          "Url": "https://httpbin.org/delay/5",
+          "Status": 200,
+          "AtMs": 5400
+        }
+      ],
+      "Certs": [
+        {
+          "Role": "Url",
+          "Host": "httpbin.org",
+          "Available": true,
+          "Error": null,
+          "Subject": "CN=httpbin.hbin02.postmanlabs.com",
+          "Issuer": "YE2 (Let's Encrypt)",
+          "NotAfter": "2027-02-03T21:21:39.0000000+02:00",
+          "DaysLeft": 65,
+          "SanNames": "DNS Name=eu.httpbin.org, DNS Name=httpbin.hbin02.postmanlabs.com, DNS Name=httpbin.org, DNS Name=www.httpbin.org",
+          "Trusted": true,
+          "HostnameMatch": true,
+          "PolicyErrors": "None",
+          "ChainStatus": ""
+        }
+      ],
+      "Findings": [
+        {
+          "Severity": "WARNING",
+          "Message": "Slow response: first byte after 5400 ms (limit 2000 ms)",
+          "Transient": true
+        }
+      ]
+    },
+    {
+      "Url": "http://httpforever.com/",
+      "Note": "",
+      "Status": "WARNING",
+      "Reason": "No HTTPS (port 443 answers but TLS handshake failed: The message received was unexpected or badly formatted.)",
+      "Host": "httpforever.com",
+      "IPs": [
+        "172.67.132.115",
+        "104.21.4.210"
+      ],
+      "HttpStatus": 200,
+      "ResponseMs": 272,
+      "DownloadMs": 1,
+      "DownloadBytes": 11513,
+      "DownloadNote": null,
+      "FinalUrl": "http://httpforever.com/",
+      "Redirects": 0,
+      "Attempts": 1,
+      "Hops": [
+        {
+          "Url": "http://httpforever.com/",
+          "Status": 200,
+          "AtMs": 272
+        }
+      ],
+      "Certs": [],
+      "Findings": [
+        {
+          "Severity": "WARNING",
+          "Message": "No HTTPS (port 443 answers but TLS handshake failed: The message received was unexpected or badly formatted.)",
+          "Transient": false
+        }
+      ]
+    }
+  ]
+}
