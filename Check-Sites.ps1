@@ -11,6 +11,7 @@
 .EXAMPLE
     pwsh ./Check-Sites.ps1
     pwsh ./Check-Sites.ps1 -InputFile ./urls.txt -OutputDir ./output
+    pwsh ./Check-Sites.ps1 -WebhookUrl https://webhook.site/<id>     # or set WEBHOOK_URL
 #>
 [CmdletBinding()]
 param(
@@ -22,7 +23,10 @@ param(
     [int]$CertWarnDays    = 30,   # this many days or fewer left = WARNING
     [int]$MaxRedirects    = 10,   # more hops than this = CRITICAL
     [int]$Retries         = 1,    # re-check a URL this many times if it had a temporary-type problem (0 = off)
-    [int]$RetryDelaySec   = 2     # wait before a re-check
+    [int]$RetryDelaySec   = 2,    # wait before a re-check
+    # Where to send an alert when any URL is CRITICAL. A webhook URL is a secret: pass it here
+    # or in the WEBHOOK_URL environment variable, never in the code. Empty = no alert.
+    [string]$WebhookUrl   = $env:WEBHOOK_URL
 )
 
 Set-StrictMode -Version Latest
@@ -213,10 +217,13 @@ function Get-CertInfo {
 function Get-CertProblems {
     param($Cert)
     $problems = [System.Collections.Generic.List[object]]::new()
-    $add = { param($s, $m) $problems.Add([pscustomobject]@{ Severity = $s; Message = $m }) }
+    $add = { param($s, $m, $t = $false) $problems.Add([pscustomobject]@{ Severity = $s; Message = $m; Transient = $t }) }
 
     if (-not $Cert.Available) {
-        & $add CRITICAL "TLS handshake failed ($($Cert.Error))"
+        # Transient: a handshake can fail from a timeout or a dropped connection (temporary)
+        # or a protocol problem (certain). Retrying both is cheap: a certain problem simply
+        # fails again and is reported as "confirmed on retry".
+        & $add CRITICAL "TLS handshake failed ($($Cert.Error))" $true
         return $problems
     }
     if ($Cert.DaysLeft -lt 0)                 { & $add CRITICAL "certificate expired on $($Cert.NotAfter.ToString('yyyy-MM-dd'))" }
@@ -389,7 +396,7 @@ function Test-RedirectCerts {
         $c = Get-CertInfo -HostName $h -TimeoutMs ($TimeoutSec * 1000) -Role 'Redirect'
         $Result.Certs.Add($c)
         foreach ($p in (Get-CertProblems $c)) {
-            Add-Finding $Result $p.Severity "Redirect target ${h}: $($p.Message)"
+            Add-Finding $Result $p.Severity "Redirect target ${h}: $($p.Message)" -Transient:$p.Transient
         }
     }
 }
@@ -446,7 +453,7 @@ function Invoke-UrlCheck {
                 return $r                          # connection failure ends the check
             }
             $r.Certs.Add($cert)
-            foreach ($p in (Get-CertProblems $cert)) { Add-Finding $r $p.Severity ($p.Message.Substring(0,1).ToUpper() + $p.Message.Substring(1)) }
+            foreach ($p in (Get-CertProblems $cert)) { Add-Finding $r $p.Severity ($p.Message.Substring(0,1).ToUpper() + $p.Message.Substring(1)) -Transient:$p.Transient }
             # a bad cert does NOT stop us: the HTTP check still runs
         }
 
@@ -629,6 +636,47 @@ try {
 catch {
     # Failing to write the files must not hide the check results or change the exit code
     Write-Host "WARNING: could not write output files to ${OutputDir}: $(Get-RootMessage $_.Exception)" -ForegroundColor Yellow
+}
+
+# ---------------------------------------------------------------------------
+# Webhook: ONE message per run when at least one URL is CRITICAL.
+#   - "text": a readable summary; Slack and many chat tools display this field directly
+#   - the other fields: structured data, for tools that parse JSON
+# A failed webhook only prints a warning: it never hides the results or changes the exit code.
+# The URL itself is never printed, because it is a secret.
+# ---------------------------------------------------------------------------
+function Send-CriticalAlert {
+    param([string]$Url, $Critical, $Counts)
+
+    $lines = @($Critical | ForEach-Object { "- $($_.Url): $(Get-Reason $_)" })
+    $payload = [ordered]@{
+        text      = "CRITICAL: $($Counts.CRITICAL) of $($Counts.Total) site(s) failed the health check on $([Environment]::MachineName) at $($checkedAt.ToString('yyyy-MM-dd HH:mm')):`n" + ($lines -join "`n")
+        source    = 'Check-Sites.ps1'
+        machine   = [Environment]::MachineName
+        checkedAt = $checkedAt.ToString('o')
+        summary   = $Counts
+        critical  = @($Critical | ForEach-Object {
+            [ordered]@{ url = $_.Url; reason = (Get-Reason $_); httpStatus = $_.HttpStatus; attempts = $_.Attempts }
+        })
+    }
+
+    try {
+        Write-Step "Webhook: sending alert for $($Counts.CRITICAL) CRITICAL URL(s)"
+        $null = Invoke-RestMethod -Uri $Url -Method Post -Body ($payload | ConvertTo-Json -Depth 5) `
+                    -ContentType 'application/json; charset=utf-8' -TimeoutSec 10
+        Write-Host "Webhook alert sent ($($Counts.CRITICAL) CRITICAL)."
+    }
+    catch {
+        Write-Host "WARNING: webhook alert failed: $(Get-RootMessage $_.Exception)" -ForegroundColor Yellow
+    }
+}
+
+if ($counts.CRITICAL -gt 0) {
+    if ($WebhookUrl) {
+        Send-CriticalAlert -Url $WebhookUrl -Critical @($results | Where-Object Status -eq 'CRITICAL') -Counts $counts
+    } else {
+        Write-Step 'Webhook: no URL configured (-WebhookUrl or WEBHOOK_URL), no alert sent'
+    }
 }
 
 Write-Host ("{0} URL(s) checked: {1} OK, {2} WARNING, {3} CRITICAL. Exit code {4}." -f `

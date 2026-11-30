@@ -50,6 +50,7 @@ $LASTEXITCODE
 | `-MaxRedirects` | 10 | More redirects than this = CRITICAL |
 | `-Retries` | 1 | Re-check a URL this many times if it had a temporary-type problem (0 = no retry) |
 | `-RetryDelaySec` | 2 | Wait before a re-check |
+| `-WebhookUrl` | `$env:WEBHOOK_URL` | Where to send an alert when any URL is CRITICAL; empty = no alert (see [Webhook alerts](#webhook-alerts)) |
 
 ### Input file
 
@@ -77,6 +78,44 @@ If the files cannot be written, the script warns but still shows the table and r
 | 3 | Input file missing or empty (the checker could not do its job) |
 
 Code 3 is not in the brief. I added it, following the Nagios "UNKNOWN" convention, so that a scheduler can tell "the checker is broken" apart from "a site is broken".
+
+## Webhook alerts
+
+When at least one URL is CRITICAL, the checker sends **one** JSON message per run to a webhook (Slack, Teams, a monitoring tool, or [webhook.site](https://webhook.site) for testing).
+
+```powershell
+# Option 1: parameter
+.\Check-Sites.ps1 -WebhookUrl "https://webhook.site/<your-id>"
+
+# Option 2: environment variable (how Docker and Kubernetes pass it in)
+$env:WEBHOOK_URL = "https://webhook.site/<your-id>"
+.\Check-Sites.ps1
+```
+
+Payload (shortened):
+
+```json
+{
+  "text": "CRITICAL: 5 of 10 site(s) failed the health check on OMAR-EMAM at 2026-11-30 02:21:\n- https://expired.badssl.com: Certificate expired on 2015-04-13 ...",
+  "source": "Check-Sites.ps1",
+  "machine": "OMAR-EMAM",
+  "checkedAt": "2026-11-30T02:21:13+02:00",
+  "summary": { "Total": 10, "OK": 2, "WARNING": 3, "CRITICAL": 5 },
+  "critical": [ { "url": "https://expired.badssl.com", "reason": "...", "httpStatus": null, "attempts": 2 } ]
+}
+```
+
+| Decision | Choice | Reason |
+| --- | --- | --- |
+| When | Only if a URL is CRITICAL, as the brief asks | WARNINGs are for the daily review, not for waking someone up |
+| How many messages | **One per run**, listing every CRITICAL URL | Five CRITICALs as five messages is noise |
+| Format | A readable `text` field plus structured fields | `text` is what Slack incoming webhooks display; the rest is for tools that parse JSON |
+| Where the URL comes from | `-WebhookUrl`, defaulting to the `WEBHOOK_URL` environment variable; never in the code | A webhook URL is a secret: anyone who has it can post into the channel. It is also never printed, not even with `-Verbose` |
+| If sending fails | Yellow warning; results, files and exit code unchanged; 10 s timeout | A broken alert channel must not hide the results or hang the run |
+
+Tested on 30 Nov 2026: alerts arrived with both the parameter and the environment variable; a run with no CRITICAL sent nothing; an unreachable webhook (`https://webhook.invalid/...`) printed `WARNING: webhook alert failed: No such host is known.` and the exit code stayed 2.
+
+![Alert received on webhook.site](screenshots/webhook.png)
 
 ## How it works
 
@@ -115,7 +154,7 @@ The brief leaves some cases open. These are the choices I made:
 | Multiple IP addresses | All shown, IPv4 first, comma-separated | Load-balanced and CDN sites return several |
 | Several problems on one URL | Worst status wins, all listed in Reason | The operator sees everything in one row |
 | HTTP 3xx without a `Location` header | WARNING | A redirect with nowhere to go is a misconfiguration, but the server answered |
-| Retries | A URL with a **temporary-type** problem (slow response, timeout, no connection, HTTP 5xx) is checked once more after 2 s, and the last attempt is reported. Reason shows `[retried: attempt 1 had …]` if the retry was fine, or `[confirmed on retry]`. A DNS **timeout** is retried too (the DNS server may answer next time), but "No such host is known" is not. Certain problems (expired, untrusted or mismatched certificate, unknown DNS name, 4xx, invalid URL) are **not** retried | Testing showed single unlucky requests (GitHub: 2857 ms, then about 300 ms seconds later). One retry removes most false alarms without hiding real outages; retrying certain problems would only delay the report. Trade-off: each run takes a few seconds longer when sites are slow or failing |
+| Retries | A URL with a **temporary-type** problem (slow response, timeout, no connection, failed TLS handshake, HTTP 5xx) is checked once more after 2 s, and the last attempt is reported. Reason shows `[retried: attempt 1 had …]` if the retry was fine, or `[confirmed on retry]`. A DNS **timeout** is retried too (the DNS server may answer next time), but "No such host is known" is not. Certain problems (expired, untrusted or mismatched certificate, unknown DNS name, 4xx, invalid URL) are **not** retried | Testing showed single unlucky requests (GitHub: 2857 ms, then about 300 ms seconds later). One retry removes most false alarms without hiding real outages; retrying certain problems would only delay the report. Trade-off: each run takes a few seconds longer when sites are slow or failing |
 
 ## Results observed (29–30 Nov 2026)
 
@@ -212,7 +251,7 @@ So the status rules use time to first byte: it reflects whether the server is re
 - Keep state between runs and alert only after several bad runs in a row.
 - Check URLs in parallel (`ForEach-Object -Parallel`).
 - Keep history and show trends, e.g. response time over time.
-- Optional parts of the brief: Dockerfile, Kubernetes CronJob, webhook notification on CRITICAL.
+- Optional parts of the brief: Dockerfile and Kubernetes CronJob.
 
 ## Files
 
@@ -228,3 +267,4 @@ So the status rules use time to first byte: it reflects whether the server is re
 | `screenshots/edge-cases.png` | Console output of the edge-case run |
 | `screenshots/exit-codes.png` | The exit code tests (0, 1, 3) |
 | `screenshots/retry-verbose.png` | A retry, shown step by step with `-Verbose` |
+| `screenshots/webhook.png` | A CRITICAL alert received on webhook.site |
