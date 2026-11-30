@@ -117,6 +117,50 @@ Tested on 30 Nov 2026: alerts arrived with both the parameter and the environmen
 
 ![Alert received on webhook.site](screenshots/webhook.png)
 
+## Running in Docker
+
+The checker also runs as a Linux container. The image is plain Ubuntu 24.04 plus PowerShell, installed from Microsoft's package repository as documented in [Install PowerShell 7 on Ubuntu](https://learn.microsoft.com/powershell/scripting/install/install-ubuntu).
+
+```powershell
+docker build -t site-checker .
+
+docker run --rm site-checker                                   # built-in urls.txt
+docker run --rm -t site-checker                                # -t = terminal: colours, fits the window
+docker run --rm site-checker -Verbose                          # arguments after the image name go to the script
+docker run --rm -v "${PWD}/urls.txt:/app/urls.txt:ro" site-checker               # your own list, no rebuild
+docker run --rm -v "${PWD}/output:/app/output" site-checker                      # keep the CSV/JSON on the host
+docker run --rm -e WEBHOOK_URL="https://webhook.site/<your-id>" site-checker     # alert on CRITICAL
+```
+
+The container's exit code is the script's exit code (0 / 1 / 2 / 3), so a scheduler can act on it.
+
+| Decision | Choice | Reason |
+| --- | --- | --- |
+| Base image | `ubuntu:24.04` + PowerShell from Microsoft's apt repository | Microsoft is deprecating its `mcr.microsoft.com/powershell` images (last published Feb 2025) and now points to the .NET SDK images, which it describes as for development and testing and which include the whole SDK. The slim image is a third of the size (table below) |
+| Download the repository file | `ADD <url>` instead of installing `wget` | One package less in the image |
+| Install and clean up in one `RUN` | `apt-get` … `&& rm -rf /var/lib/apt/lists/*` | Files deleted in a later layer would still be stored in the earlier one |
+| Layer order | PowerShell installed **before** `COPY Check-Sites.ps1` | The script changes often; rebuilding after a script change reuses the cached PowerShell layers and takes seconds |
+| User | Runs as the image's built-in non-root user `ubuntu` | Least privilege |
+| Telemetry | `POWERSHELL_TELEMETRY_OPTOUT=1` | No usage data sent from an unattended container |
+| Start command | `ENTRYPOINT ["pwsh", "-NoLogo", "-NoProfile", "-File", "/app/Check-Sites.ps1"]` | No banner in logs; no profile scripts (predictable and safe); arguments and exit code pass through |
+| Configuration | URL list mounted with `-v`, webhook URL with `-e` | The image holds the program; lists and secrets come from outside, so changing them needs no rebuild and secrets never end up in the image |
+| `.dockerignore` | Only the script and `urls.txt` go into the build context | Faster builds; no screenshots, outputs or `.git` in the image |
+| Output in logs | Without a terminal, the table is formatted at a fixed width of 400 characters and without colour codes | Otherwise PowerShell assumes about 80 characters and silently drops columns (Status, Reason) |
+
+Measured image sizes (30 Nov 2026):
+
+| Image | Disk usage | Content (download) size |
+| --- | --- | --- |
+| `mcr.microsoft.com/dotnet/sdk:10.0` | 1.3 GB | 357 MB |
+| `mcr.microsoft.com/powershell:lts-ubuntu-22.04` (deprecated) | 467 MB | 128 MB |
+| **`site-checker`** | **443 MB** | **126 MB** |
+
+![docker images](screenshots/docker-images.png)
+
+Observed in the container: the same checks give Linux wording for the same problems, e.g. "Name or service not known" instead of Windows' "No such host is known" for `nonexistent.invalid`, which on Linux was answered immediately instead of timing out. The checker reacts to the type of failure, not to the wording.
+
+![Checker running in Docker](screenshots/docker-run.png)
+
 ## How it works
 
 Each URL goes through four layers in order. A failure at a lower layer makes the higher ones impossible, so the check stops there. A bad certificate does not stop it: the server is still reachable, and knowing the HTTP status tells the engineer whether only the certificate is broken or the site too.
@@ -244,6 +288,8 @@ So the status rules use time to first byte: it reflects whether the server is re
 - **At most two samples per run.** One retry removes most false alarms, but a site whose connection is slow on both attempts is still reported. There is no history across runs, so "alert only after N bad runs in a row" is not possible yet.
 - **Sequential checks.** URLs are checked one after another; a long list with many timeouts takes longer.
 - **No HTTP authentication, custom headers or proxy settings.**
+- **Docker image versions are not pinned.** `ubuntu:24.04` and the `powershell` package resolve to the newest versions at build time, so two builds can differ slightly, and a built image never updates itself. In production I would pin versions and rebuild regularly from a pipeline.
+- **badssl.com was unreliable during testing**: its three test sites share one server, which repeatedly dropped connections ("unexpected EOF", connect timeouts) while other sites were fine, possibly rate limiting of repeated connections. The checker reported these as failed handshakes or no connection, and retried them.
 - **Not checked:** certificate revocation (OCSP/CRL), TLS protocol versions or cipher strength, page content.
 
 ## Possible improvements
@@ -251,7 +297,7 @@ So the status rules use time to first byte: it reflects whether the server is re
 - Keep state between runs and alert only after several bad runs in a row.
 - Check URLs in parallel (`ForEach-Object -Parallel`).
 - Keep history and show trends, e.g. response time over time.
-- Optional parts of the brief: Dockerfile and Kubernetes CronJob.
+- Optional part of the brief: Kubernetes CronJob.
 
 ## Files
 
@@ -268,3 +314,6 @@ So the status rules use time to first byte: it reflects whether the server is re
 | `screenshots/exit-codes.png` | The exit code tests (0, 1, 3) |
 | `screenshots/retry-verbose.png` | A retry, shown step by step with `-Verbose` |
 | `screenshots/webhook.png` | A CRITICAL alert received on webhook.site |
+| `screenshots/docker-images.png` | Image sizes compared |
+| `screenshots/docker-run.png` | The checker running in a container |
+| `Dockerfile`, `.dockerignore` | Container image |
