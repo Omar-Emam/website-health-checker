@@ -1,0 +1,10 @@
+.git
+output
+screenshots
+*.md
+*.csv
+*.json
+edge-cases.txt
+retry-test.txt
+ok.txt
+warn.txt

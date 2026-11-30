@@ -559,19 +559,37 @@ $rows = foreach ($r in @($results)) {
 }
 
 # ---------------------------------------------------------------------------
-# Console table (status in colour; PowerShell 7.2+ sizes coloured text correctly)
+# Console table
 # ---------------------------------------------------------------------------
-$colour = @{ OK = $PSStyle.Foreground.Green; WARNING = $PSStyle.Foreground.Yellow; CRITICAL = $PSStyle.Foreground.Red }
-$rows |
+# In a terminal: colours, and the table fits the window.
+# Output redirected (Docker/Kubernetes logs, a file): no window width is known, so PowerShell
+# would assume ~80 characters and silently DROP columns (Status, Reason). Use a fixed wide
+# width instead, and no colour codes, which would show up as junk in log files.
+$toTerminal = -not [Console]::IsOutputRedirected
+if ($toTerminal) {
+    $colour = @{ OK = $PSStyle.Foreground.Green; WARNING = $PSStyle.Foreground.Yellow; CRITICAL = $PSStyle.Foreground.Red }
+    $reset  = $PSStyle.Reset
+} else {
+    $colour = @{ OK = ''; WARNING = ''; CRITICAL = '' }
+    $reset  = ''
+}
+$table = $rows |
     Select-Object Url, IP,
         @{ n = 'HTTP';  e = { $_.HttpStatus } },
         @{ n = 'TTFB ms';     e = { $_.ResponseMs } },
         @{ n = 'Download ms'; e = { if ($_.DownloadMs -is [string] -and $_.DownloadMs -ne 'N/A') { 'incomplete' } else { $_.DownloadMs } } },
         CertExpiry, DaysLeft,
-        @{ n = 'Status'; e = { "$($colour[$_.Status])$($_.Status)$($PSStyle.Reset)" } },
+        @{ n = 'Status'; e = { "$($colour[$_.Status])$($_.Status)$reset" } },
         Reason |
-    Format-Table -AutoSize -Wrap |
-    Out-Host
+    Format-Table -AutoSize -Wrap
+
+if ($toTerminal) {
+    # Straight to the screen: keeps the colours (Out-String would strip them) and fits the window
+    $table | Out-Host
+} else {
+    # Logs: one long line per row, every column kept
+    $table | Out-String -Width 400 | Write-Host
+}
 
 # ---------------------------------------------------------------------------
 # Files: CSV (flat, one row per URL) + JSON (full detail: all certs, redirect hops, findings)
